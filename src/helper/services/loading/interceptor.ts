@@ -1,7 +1,7 @@
 import { HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { HelperLoadingService } from 'helper/services/loading/service';
-import { Observable, finalize, take } from 'rxjs';
+import { Observable, filter, finalize, take } from 'rxjs';
 
 export const helperLoadingInterceptor = (
     req: HttpRequest<unknown>,
@@ -10,7 +10,10 @@ export const helperLoadingInterceptor = (
     const helperLoadingService = inject(HelperLoadingService);
     let handleRequestsAutomatically = false;
 
-    helperLoadingService.auto$.pipe(take(1)).subscribe((value) => {
+    helperLoadingService.auto$.pipe(
+        filter(value => value !== null && value !== undefined),
+        take(1)
+    ).subscribe((value) => {
         handleRequestsAutomatically = value;
     });
 

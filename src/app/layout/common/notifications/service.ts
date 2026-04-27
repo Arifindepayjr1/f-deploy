@@ -4,7 +4,7 @@ import { UserService } from 'app/core/user/service';
 import { User } from 'app/core/user/interface';
 import { Notification } from 'app/layout/common/notifications/interface';
 import { env } from 'envs/env';
-import { map, Observable, ReplaySubject, switchMap, take } from 'rxjs';
+import { filter, map, Observable, ReplaySubject, switchMap, take } from 'rxjs'; 
 import { io, Socket } from 'socket.io-client';
 
 @Injectable({ providedIn: 'root' })
@@ -19,7 +19,10 @@ export class NotificationsService implements OnDestroy {
         private _userService: UserService
     ) {
         // Wait for user data and connect to socket when available
-        this._userService.user$.pipe(take(1)).subscribe((user: User) => {
+        this._userService.user$.pipe(
+            filter(user => !!user),
+            take(1)
+        ).subscribe((user: User) => {
             this._user = user;
             if (user) {
                 // this.connect();
@@ -36,12 +39,11 @@ export class NotificationsService implements OnDestroy {
         this._notifications.next(value);
     }
 
-    // delete code
     connect(): void {
         // if (!this._socket) {
-        //     // this._socket = io(env.SOCKET_URL + '/notifications-getway', {
-        //     //     transports: ['websocket'],
-        //     // });
+        //     this._socket = io(env.SOCKET_URL + '/notifications-getway', {
+        //         transports: ['websocket'],
+        //     });
 
         //     this._socket.on('connect', () => {
         //         console.log('WebSocket connected');
@@ -81,7 +83,7 @@ export class NotificationsService implements OnDestroy {
     disconnect(): void {
         if (this._socket) {
             this._socket.disconnect();
-            this._socket = undefined; // Clear socket reference
+            this._socket = undefined;
         }
     }
 
@@ -146,6 +148,6 @@ export class NotificationsService implements OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.disconnect(); // Ensure socket is cleaned up on destroy
+        this.disconnect();
     }
 }
