@@ -38,7 +38,7 @@ export class AuthService {
         const { username, password, platform = 'Web' } = credentials;
 
         const requestBody = {
-            username,
+            username: 'ចាន់​ សុវ៉ាន់ណេត',
             password,
             platform,
         };
