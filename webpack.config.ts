@@ -4,9 +4,9 @@ config();
 
 module.exports = {
     plugins: [
-        new EnvironmentPlugin([
-            'API_BASE_URL',
-            'FILE_BASE_URL',
-        ])
+        new EnvironmentPlugin({
+            API_BASE_URL: 'https://api.arifin.live/api',
+            FILE_BASE_URL: 'https://file.arifin.live/',
+        })
     ]
 }
